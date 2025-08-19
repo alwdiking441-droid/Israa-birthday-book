@@ -1,0 +1,367 @@
+<!DOCTYPE html>  
+<html lang="ar" dir="rtl">  
+<head>  
+<meta charset="UTF-8" />  
+<meta name="viewport" content="width=device-width, initial-scale=1" />  
+<title>ما بين الموج والظل</title>  
+<style>  
+@import url('https://fonts.googleapis.com/css2?family=Amiri&display=swap');  
+  
+:root{  
+  --gold:#d4af37;  
+  --bg:#0a0a0a;  
+}  
+  
+body, html {  
+  margin:0; padding:0;  
+  background:var(--bg);  
+  color:var(--gold);  
+  font-family:'Amiri', serif;  
+  display:flex;  
+  justify-content:center;  
+  align-items:center;  
+  height:100%;  
+  overflow:hidden;  
+}  
+  
+.book {  
+  width:700px; max-width:90vw;  
+  height:500px; max-height:85vh;  
+  position:relative;  
+  perspective:2000px;  
+  user-select:none;  
+}  
+  
+.page {  
+  width:100%; height:100%;  
+  position:absolute;  
+  background: radial-gradient(ellipse at center, #1a1a1a 0%, #000 90%);  
+  border:3px solid var(--gold);  
+  border-radius:15px;  
+  box-shadow:0 0 20px #d4af37cc;  
+  padding:20px;  
+  box-sizing:border-box;  
+  backface-visibility:hidden;  
+  overflow-y:auto;  
+  transition: transform 0.9s cubic-bezier(0.77, 0, 0.175, 1), box-shadow 0.6s;  
+  transform-origin:left center;  
+  will-change: transform;  
+}  
+.page img {  
+  display:block;  
+  max-width:100%;  
+  margin:10px auto;  
+  border-radius:12px;  
+  filter: grayscale(40%) sepia(35%) hue-rotate(15deg) saturate(115%) brightness(0.9) contrast(1.15);  
+  box-shadow:0 0 25px #d4af37cc, 0 0 40px #d4af3744;  
+  object-fit:cover;  
+}  
+h1,h2{text-align:center;text-shadow:0 0 8px #d4af37aa;margin:0 0 15px 0;}  
+h1{font-size:2.4em;} h2{font-size:1.6em;}  
+p{font-size:1.1em; line-height:1.6; text-shadow:0 0 5px #d4af37cc; margin-bottom:1em;}  
+  
+.nav-btn {  
+  position:absolute; top:50%;  
+  transform:translateY(-50%);  
+  background:var(--gold); border:none; border-radius:50%;  
+  width:55px; height:55px; font-size:26px; color:#0a0a0a;  
+  cursor:pointer; z-index:10;  
+  box-shadow:0 0 12px #d4af37bb;  
+}  
+.nav-btn:hover{background:#fff;color:var(--gold);}  
+#prevBtn{left:10px;} #nextBtn{right:10px;}  
+  
+.page-indicator {  
+  position:absolute; bottom:10px; left:50%;  
+  transform:translateX(-50%);  
+  display:flex; gap:6px; z-index:20;  
+}  
+.dot { width:10px;height:10px; background:#d4af37aa; border-radius:50%; transition: background 0.3s; }  
+.dot.active{background:var(--gold);}  
+  
+#musicBtn {  
+  position:fixed; bottom:20px; left:20px;  
+  background:var(--gold); border:none; border-radius:50%;  
+  width:50px;height:50px; font-size:22px; color:#0a0a0a;  
+  cursor:pointer; box-shadow:0 0 10px #d4af37bb; z-index:100;  
+}  
+  
+#birthdayOverlay {  
+  position:fixed;  
+  top:0; left:0;  
+  width:100%; height:100%;  
+  background:rgba(0,0,0,0.95);  
+  color:var(--gold);  
+  display:flex;  
+  flex-direction:column;  
+  justify-content:center;  
+  align-items:center;  
+  font-size:3em;  
+  text-align:center;  
+  z-index:200;  
+  text-shadow:0 0 20px #d4af37cc, 0 0 40px #d4af3744;  
+  padding:20px;  
+}  
+#birthdayOverlay button {  
+  margin-top:30px;  
+  font-size:1em;  
+  padding:10px 25px;  
+  border:none;  
+  border-radius:10px;  
+  background:var(--gold);  
+  color:#0a0a0a;  
+  cursor:pointer;  
+  box-shadow:0 0 15px #d4af37aa;  
+}  
+#birthdayOverlay button:hover {  
+  background:#fff;  
+  color:var(--gold);  
+}  
+  
+.cover-quote{  
+  text-align:center;  
+  font-style:italic;  
+  opacity:0.95;  
+  margin-top:6px;  
+  text-shadow:0 0 8px #d4af37aa;  
+  border-top:1px dashed #d4af3780;  
+  padding-top:8px;  
+}  
+  
+@media (max-width:768px){  
+  .book{height:85vh;}  
+  .nav-btn{width:45px;height:45px;font-size:22px;}  
+  h1{font-size:1.8em;} h2{font-size:1.3em;} p{font-size:1em;}  
+  #birthdayOverlay{font-size:2em;}  
+}  
+</style>  
+</head>  
+<body>  
+  
+<div id="birthdayOverlay">  
+  <div>🎉 عيد ميلاد سعيد<br>يا أسمى ملاك قابلته في حياتي 🎉</div>  
+  <button onclick="closeOverlay()">إغلاق</button>  
+</div>  
+  
+<div class="book" id="book">  
+  <div class="page visible" id="page0">  
+    <h1>ما بين الموج والظل</h1>  
+    <img id="coverImage"  
+         src="https://i.postimg.cc/9XDhYF11/file-00000000b86c620aab191bf27c9e0c4b.png"  
+         data-fallback="https://i.postimg.cc/G2s9sHXD/Beach-mohammedia-Morocco.jpg"  
+         alt="غلاف الكتاب" />  
+    <h2>بقلم: أمجد – إلى إسراء</h2>  
+    <p style="text-align:center; font-style: italic;">هدية بمناسبة عيد ميلاد إسراء 27 سبتمبر</p>  
+    <p class="cover-quote">في الظل يكمن السر، وفي الموج تكمن الحرية. وأنتِ كنتِ المزيج الذي جعل للحياة معنى آخر.</p>  
+  </div>  
+  
+  <div class="page hidden" id="page1">  
+    <h2>الفصل الأول – بداية لم تكن متوقعة</h2>  
+    <p>في مساء عادي، وبينما كنت أتصفح الإنستجرام، ظهرت رسالة غريبة. كانت من حساب صغير، تقول فيه:<br>  
+    "في دعم وكذا… إيش رأيك تدخل معنا؟ وفي نفس الوقت بدعمك بمتابعين."<br>  
+    ابتسمت بخفة وقلت: "معي حسابي الأساسي فيه أكثر من ثلاثين ألف."<br>  
+    ثم اختفت… كما لو أنها كانت مجرد موجة صغيرة على سطح البحر، ثم انحسرت.<br>  
+    بعد أسابيع، عادت، وهذه المرة بنبرة مختلفة:<br>  
+    "ساعدننننيييي!"<br>  
+    كنت أظن أنني أتحدث مع شاب، لكنني اكتشفت أنها فتاة. ومن تلك اللحظة، بدأ كل شيء يتغير.</p>  
+    <img src="https://i.postimg.cc/PxBp6mCK/image.jpg" alt="الفصل الأول" />  
+  </div>  
+  
+  <div class="page hidden" id="page2">  
+    <h2>الفصل الثاني – جدار الكتمان يتصدع</h2>  
+    <p>أنا شخص كتوم، أحمل بداخلي الكثير ولا أفتح الأبواب بسهولة. لكن معها، لم أدرِ كيف انسكبت كل الكلمات.<br>  
+    كأنها كانت المفتاح الذي لم أبحث عنه، لكنها كانت هناك، تنتظر أن تلمس القفل الصحيح.<br>  
+    وجدت فيها صدقًا لا تراه كثيرًا في هذا العالم، وضحكة تزيح ثقل الأيام، وروحًا تتقبل المزاح وكأننا أصدقاء منذ زمن بعيد.</p>  
+    <img src="https://i.postimg.cc/GmSh0ng7/CASABLANCA.jpg" alt="الفصل الثاني" />  
+  </div>  
+  
+  <div class="page hidden" id="page3">  
+    <h2>الفصل الثالث – المزحة التي أصبحت وعدًا</h2>  
+    <p>قالت يومًا: "نفسي أسافر."<br>  
+    رددت بلا تفكير: "إن شاء الله لما تتزوجي وزوجك يسفرك."<br>  
+    ضحكت وسألت: "ليه ما تتوقع أنت زوجي؟"<br>  
+    قلت بسرعة: "ياريت… أنا أبيك."<br>  
+    من هناك، بدأت القصة… لم تكن بداية وردية، فقد حاولت أن تجد فيّ العيوب، وأنا كنت أجد في قلبها الطريق.<br>  
+    كنت أقول: "إلا، وإلا أحاول"، حتى فتحت الباب، وسمحت لي أن أدخل.</p>  
+    <img src="https://i.postimg.cc/L6PhsYJF/anime-pinterest.jpg" alt="الفصل الثالث" />  
+  </div>  
+  
+  <div class="page hidden" id="page4">  
+    <h2>الفصل الرابع – يا روحي</h2>  
+    <p>هناك كلمات عابرة، وهناك كلمات تزرع جذورها في القلب.<br>  
+    حين قالت "يا روحي" لأول مرة، شعرت أن العالم توقف لبرهة.<br>  
+    كنت أعدّها في ذهني، كما يعدّ البحار الأمواج التي تصله، وكل مرة كانت تذكرها، كان البحر في داخلي يهدأ أكثر.</p>  
+    <img src="https://i.postimg.cc/G2s9sHXD/Beach-mohammedia-Morocco.jpg" alt="الفصل الرابع" />  
+  </div>  
+  
+  <div class="page hidden" id="page5">  
+    <h2>الفصل الخامس – بعد كل عاصفة</h2>  
+    <p>لم يكن طريقنا سهلًا. كانت هناك رياح تعصف، وأمواج تعلو، لكن البحر دائمًا يعود إلى هدوئه.<br>  
+    بعد كل مشكلة، كنا نعود أقرب مما كنا. كأن العواصف لم تكن إلا اختبارًا لقوة شراعنا.</p>  
+    <img src="https://i.postimg.cc/x1L9cN6m/image.jpg" alt="الفصل الخامس" />  
+  </div>  
+  
+  <div class="page hidden" id="page6">  
+    <h2>نحو 27 سبتمبر</h2>  
+    <p>والآن، أكتب هذه الكلمات، وأعلم أن يوم 27 سبتمبر ليس مجرد يوم ميلادك… إنه يوم ميلاد كل لحظة عرفتك فيها.<br>  
+    إسراء… لو كان البحر طريقًا، لسرت فيه إليك حتى آخر نقطة.<br>  
+    ولو كان الليل ساحة، لجعلت النجوم تكتب اسمك على كل صفحة منه.<br>  
+    حتى وإن كانت المسافة بيننا آلاف الكيلومترات، هناك خيط أسود – بلوننا المفضل – يصلني بك دائمًا، لا ينقطع، لا يبهت.<br>  
+    عيد ميلاد سعيد، يا روحي.</p>  
+    <img src="https://i.postimg.cc/Znv12XgN/4bd1b659-a08e-41a0-99ed-a5bc3acc0c9e.jpg" alt="نحو 27 سبتمبر" />  
+  </div>  
+  
+  <div class="page hidden" id="page7" style="text-align:center;">  
+    <h2>شكراً لقراءتك</h2>  
+    <p style="font-style: italic; font-size: 1.4em;">هدية خاصة من أمجد إلى إسراء</p>  
+    <img src="https://i.postimg.cc/cHKtMDLr/824cf081-c71f-406c-9add-a8d6c42322c0.jpg" style="width:100px; margin-top:20px;" alt="قلب ذهبي" />  
+  </div>  
+  
+  <button class="nav-btn" id="prevBtn">&#8592;</button>  
+  <button class="nav-btn" id="nextBtn">&#8594;</button>  
+  <div class="page-indicator" id="pageIndicator"></div>  
+</div>  
+  
+<button id="musicBtn">🎵</button>  
+<audio id="bgMusic" loop>  
+  <source src="https://ia601704.us.archive.org/8/items/song_20250812/song.mp3" type="audio/mpeg">  
+</audio>  
+  
+<script>  
+/* كلمة السر */  
+const correctPassword = "iso279";  
+let passwordEntered = false;  
+  
+/* ========== إعداد الصفحات والمؤشر ========== */  
+const pages = document.querySelectorAll('.page');  
+const bookEl = document.getElementById('book');  
+let current = 0;  
+  
+function showPage(index){  
+  pages.forEach((p,i)=>{  
+    if(i<index){  
+      p.style.transform='rotateY(-180deg)';  
+      p.style.zIndex=i;  
+    }else if(i===index){  
+      p.style.transform='rotateY(0deg)';  
+      p.style.zIndex=pages.length;  
+    }else{  
+      p.style.transform='rotateY(180deg)';  
+      p.style.zIndex=pages.length-i;  
+    }  
+  });  
+  updateIndicator();  
+}  
+  
+function createIndicator(){  
+  const indicator=document.getElementById('pageIndicator');  
+  indicator.innerHTML='';  
+  pages.forEach((_,i)=>{  
+    const dot=document.createElement('div');  
+    dot.className='dot'+(i===0?' active':'');  
+    dot.addEventListener('click',()=>{current=i; showPage(current);});  
+    indicator.appendChild(dot);  
+  });  
+}  
+function updateIndicator(){  
+  document.querySelectorAll('.dot').forEach((dot,i)=>{dot.classList.toggle('active',i===current);});  
+}  
+  
+/* ========== أزرار التنقل =/* ========== أزرار التنقل ========== */  
+document.getElementById('prevBtn').addEventListener('click',()=>{  
+  if(current>0){current--; showPage(current);}  
+});  
+document.getElementById('nextBtn').addEventListener('click',()=>{  
+  if(current<pages.length-1){current++; showPage(current);}  
+});  
+  
+/* ========== سحب/لمس مع معاينة تقليب صفحة حقيقي ========== */  
+let isDragging=false, startX=0, direction=null;  
+  
+function onPointerDown(x){  
+  if(!passwordEntered){ checkPassword(); return; }  
+  isDragging=true; startX=x; direction=null;  
+  pages.forEach(p=>p.style.transition='none');  
+}  
+function onPointerMove(x){  
+  if(!isDragging) return;  
+  const dx = x - startX;  
+  const W = bookEl.clientWidth;  
+  if(direction===null){  
+    if(dx<-5 && current<pages.length-1) direction='next';  
+    else if(dx>5 && current>0) direction='prev';  
+    else return;  
+  }  
+  const progress = Math.min(1, Math.max(0, Math.abs(dx)/W));  
+  const angle = progress * 180;  
+  
+  if(direction==='next'){  
+    pages[current].style.transform = `rotateY(${-angle}deg)`;  
+    pages[current+1].style.transform = `rotateY(${180-angle}deg)`;  
+    pages[current].style.zIndex = pages.length - 1;  
+    pages[current+1].style.zIndex = pages.length;  
+  }else if(direction==='prev'){  
+    pages[current-1].style.transform = `rotateY(${-180+angle}deg)`;  
+    pages[current].style.transform = `rotateY(${angle}deg)`;  
+    pages[current-1].style.zIndex = pages.length;  
+    pages[current].style.zIndex = pages.length - 1;  
+  }  
+}  
+function onPointerUp(x){  
+  if(!isDragging) return;  
+  const dx = x - startX;  
+  const W = bookEl.clientWidth;  
+  const commit = Math.abs(dx) > W*0.25;  
+  pages.forEach(p=>p.style.transition='transform 0.9s cubic-bezier(0.77,0,0.175,1), box-shadow 0.6s');  
+  
+  if(direction==='next'){ if(commit) current++; showPage(current); }  
+  else if(direction==='prev'){ if(commit) current--; showPage(current); }  
+  isDragging=false; startX=0; direction=null;  
+}  
+  
+bookEl.addEventListener('touchstart',e=>onPointerDown(e.touches[0].clientX), {passive:true});  
+bookEl.addEventListener('touchmove',e=>onPointerMove(e.touches[0].clientX), {passive:true});  
+bookEl.addEventListener('touchend',e=>onPointerUp(e.changedTouches[0].clientX));  
+  
+let mouseDown=false;  
+bookEl.addEventListener('mousedown',e=>{mouseDown=true; onPointerDown(e.clientX);});  
+bookEl.addEventListener('mousemove',e=>{ if(mouseDown) onPointerMove(e.clientX); });  
+bookEl.addEventListener('mouseup',e=>{ if(mouseDown){ onPointerUp(e.clientX); mouseDown=false; }});  
+bookEl.addEventListener('mouseleave',e=>{ if(mouseDown){ onPointerUp(e.clientX||startX); mouseDown=false; }});  
+  
+/* ========== موسيقى ========== */  
+const music=document.getElementById('bgMusic');  
+const musicBtn=document.getElementById('musicBtn');  
+musicBtn.addEventListener('click',()=>{music.paused?music.play():music.pause();});  
+document.body.addEventListener('click',function initAudio(){music.volume=0.5;document.body.removeEventListener('click',initAudio);});  
+  
+/* ========== إغلاق رسالة التهنئة ========== */  
+function closeOverlay(){  
+  document.getElementById('birthdayOverlay').style.display='none';  
+}  
+  
+/* ========== معالجة فشل تحميل صورة الغلاف (fallback) ========== */  
+const coverImg = document.getElementById('coverImage');  
+coverImg.addEventListener('error', ()=>{  
+  const fb = coverImg.getAttribute('data-fallback');  
+  if(coverImg.src !== fb){ coverImg.src = fb; }  
+});  
+  
+/* ========== تهيئة ========== */  
+createIndicator();  
+showPage(current);  
+
+/* ========== تحقق كلمة السر قبل الاستخدام ========== */  
+function checkPassword(){  
+  const pw = prompt("أدخل كلمة السر لفتح الكتاب:");  
+  if(pw===correctPassword){  
+    passwordEntered=true;  
+    alert("تم فتح الكتاب بنجاح 🎉");  
+  }else{  
+    alert("كلمة السر خاطئة ❌");  
+  }  
+}  
+</script>  
+  
+</body>  
+</html>
